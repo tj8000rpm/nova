@@ -729,6 +729,152 @@ class LibvirtVifTestCase(test.NoDBTestCase):
         self.assertEqual(4, conf.vhost_queues)
         self.assertIsNone(conf.driver_name)
 
+    def test_vhostuser_os_vif_multiqueue_limit_image(self):
+        d = vif.LibvirtGenericVIFDriver()
+        image_meta = objects.ImageMeta.from_dict(
+            {'properties': {'hw_vif_model': 'virtio',
+                            'hw_vif_multiqueue_enabled': 'true',
+                            'hw_vif_num_of_queues': 3}})
+        flavor = objects.Flavor(
+            id=2,
+            name='m1.small',
+            memory_mb=128,
+            vcpus=4,
+            root_gb=0,
+            ephemeral_gb=0,
+            swap=0,
+            deleted_at=None,
+            deleted=0,
+            created_at=None, flavorid=1,
+            is_public=True, vcpu_weight=None,
+            disabled=False,
+            extra_specs={})
+        conf = d.get_base_config(None, 'ca:fe:de:ad:be:ef', image_meta,
+                                 flavor, 'kvm', 'normal')
+        self.assertEqual(3, conf.vhost_queues)
+        self.assertEqual('vhost', conf.driver_name)
+
+        d._set_config_VIFVHostUser(self.instance, self.os_vif_vhostuser, conf)
+        self.assertEqual(3, conf.vhost_queues)
+        self.assertIsNone(conf.driver_name)
+
+    def test_vhostuser_os_vif_multiqueue_limit_flavor(self):
+        d = vif.LibvirtGenericVIFDriver()
+        image_meta = objects.ImageMeta.from_dict(
+            {'properties': {'hw_vif_model': 'virtio',
+                            'hw_vif_multiqueue_enabled': 'true'}})
+        flavor = objects.Flavor(
+            id=2,
+            name='m1.small',
+            memory_mb=128,
+            vcpus=4,
+            root_gb=0,
+            ephemeral_gb=0,
+            swap=0,
+            deleted_at=None,
+            deleted=0,
+            created_at=None, flavorid=1,
+            is_public=True, vcpu_weight=None,
+            disabled=False,
+            extra_specs={'hw:vif_num_of_queues': 3})
+        conf = d.get_base_config(None, 'ca:fe:de:ad:be:ef', image_meta,
+                                 flavor, 'kvm', 'normal')
+        self.assertEqual(3, conf.vhost_queues)
+        self.assertEqual('vhost', conf.driver_name)
+
+        d._set_config_VIFVHostUser(self.instance, self.os_vif_vhostuser, conf)
+        self.assertEqual(3, conf.vhost_queues)
+        self.assertIsNone(conf.driver_name)
+
+    def test_vhostuser_os_vif_multiqueue_limit_flavor_and_image(self):
+        d = vif.LibvirtGenericVIFDriver()
+        image_meta = objects.ImageMeta.from_dict(
+            {'properties': {'hw_vif_model': 'virtio',
+                            'hw_vif_multiqueue_enabled': 'true',
+                            'hw_vif_num_of_queues': 3}})
+        flavor = objects.Flavor(
+            id=2,
+            name='m1.small',
+            memory_mb=128,
+            vcpus=4,
+            root_gb=0,
+            ephemeral_gb=0,
+            swap=0,
+            deleted_at=None,
+            deleted=0,
+            created_at=None, flavorid=1,
+            is_public=True, vcpu_weight=None,
+            disabled=False,
+            extra_specs={'hw:vif_num_of_queues': 2})
+        conf = d.get_base_config(None, 'ca:fe:de:ad:be:ef', image_meta,
+                                 flavor, 'kvm', 'normal')
+        self.assertEqual(2, conf.vhost_queues)
+        self.assertEqual('vhost', conf.driver_name)
+
+        d._set_config_VIFVHostUser(self.instance, self.os_vif_vhostuser, conf)
+        self.assertEqual(2, conf.vhost_queues)
+        self.assertIsNone(conf.driver_name)
+
+    def test_vhostuser_os_vif_multiqueue_limit_flavor_and_conf_nova(self):
+        d = vif.LibvirtGenericVIFDriver()
+        self.flags(max_queues=2, group='libvirt')
+        image_meta = objects.ImageMeta.from_dict(
+            {'properties': {'hw_vif_model': 'virtio',
+                            'hw_vif_multiqueue_enabled': 'true',
+                            'hw_vif_num_of_queues': 4}})
+        flavor = objects.Flavor(
+            id=2,
+            name='m1.small',
+            memory_mb=128,
+            vcpus=6,
+            root_gb=0,
+            ephemeral_gb=0,
+            swap=0,
+            deleted_at=None,
+            deleted=0,
+            created_at=None, flavorid=1,
+            is_public=True, vcpu_weight=None,
+            disabled=False,
+            extra_specs={'hw:vif_num_of_queues': 3})
+        conf = d.get_base_config(None, 'ca:fe:de:ad:be:ef', image_meta,
+                                 flavor, 'kvm', 'normal')
+        self.assertEqual(2, conf.vhost_queues)
+        self.assertEqual('vhost', conf.driver_name)
+
+        d._set_config_VIFVHostUser(self.instance, self.os_vif_vhostuser, conf)
+        self.assertEqual(2, conf.vhost_queues)
+        self.assertIsNone(conf.driver_name)
+
+    def test_vhostuser_os_vif_multiqueue_limit_flavor_and_conf_flavor(self):
+        d = vif.LibvirtGenericVIFDriver()
+        self.flags(max_queues=8, group='libvirt')
+        image_meta = objects.ImageMeta.from_dict(
+            {'properties': {'hw_vif_model': 'virtio',
+                            'hw_vif_multiqueue_enabled': 'true',
+                            'hw_vif_num_of_queues': 4}})
+        flavor = objects.Flavor(
+            id=2,
+            name='m1.small',
+            memory_mb=128,
+            vcpus=6,
+            root_gb=0,
+            ephemeral_gb=0,
+            swap=0,
+            deleted_at=None,
+            deleted=0,
+            created_at=None, flavorid=1,
+            is_public=True, vcpu_weight=None,
+            disabled=False,
+            extra_specs={'hw:vif_num_of_queues': 3})
+        conf = d.get_base_config(None, 'ca:fe:de:ad:be:ef', image_meta,
+                                 flavor, 'kvm', 'normal')
+        self.assertEqual(3, conf.vhost_queues)
+        self.assertEqual('vhost', conf.driver_name)
+
+        d._set_config_VIFVHostUser(self.instance, self.os_vif_vhostuser, conf)
+        self.assertEqual(3, conf.vhost_queues)
+        self.assertIsNone(conf.driver_name)
+
     def _test_virtio_packed_config(self, image_meta, flavor):
         d = vif.LibvirtGenericVIFDriver()
 

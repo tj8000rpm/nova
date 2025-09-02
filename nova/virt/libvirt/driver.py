@@ -446,6 +446,7 @@ class LibvirtDriver(driver.ComputeDriver):
             "supports_extend_volume": True,
             "supports_multiattach": True,
             "supports_trusted_certs": True,
+            "supports_max_virtio_net_multiqueue": True,
             # Supported image types
             "supports_image_type_aki": True,
             "supports_image_type_ari": True,

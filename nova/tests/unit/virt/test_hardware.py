@@ -5827,6 +5827,59 @@ class VIFMultiqueueEnabledTest(test.NoDBTestCase):
 
 
 @ddt.ddt
+class VIFNumberOfQueueTest(test.NoDBTestCase):
+
+    @ddt.unpack
+    @ddt.data(
+        # pass: no configuration
+        (None, None, None),
+        # pass: flavor-only configuration
+        (4, None, 4),
+        # pass: image-only configuration
+        (None, 6, 6),
+        # pass: identical image and flavor configuration
+        (4, 4, 4),
+        # pass: flavor configuration when
+        #       mismatched image and flavor configuration
+        (4, 6, 4),
+        # fail: flavor-only exceeded flavor vcpu
+        (12, None, exception.VIFQueueSizeConflict),
+        # fail: image-only exceeded flavor vcpu
+        (None, 12, exception.VIFQueueSizeConflict),
+        # fail: indicating exceeded flavor vcpu
+        (12, 12, exception.VIFQueueSizeConflict),
+    )
+    def test_get_vif_num_of_queues_constraint(
+        self, flavor_policy, image_policy, expected,
+    ):
+        extra_specs = {}
+
+        if flavor_policy:
+            extra_specs['hw:vif_num_of_queues'] = flavor_policy
+
+        image_meta_props = {}
+
+        if image_policy:
+            image_meta_props['hw_vif_num_of_queues'] = image_policy
+
+        flavor = objects.Flavor(
+            name='foo', vcpus=8, memory_mb=1024, extra_specs=extra_specs)
+        image_meta = objects.ImageMeta.from_dict(
+            {'name': 'bar', 'properties': image_meta_props})
+
+        if isinstance(expected, type) and issubclass(expected, Exception):
+            self.assertRaises(
+    expected,
+    hw.get_vif_num_of_queues_constraint,
+    flavor,
+     image_meta)
+        else:
+            self.assertEqual(
+    expected, hw.get_vif_num_of_queues_constraint(
+        flavor, image_meta))
+
+
+@ddt.ddt
 class VIFVirtioEnabledTest(test.NoDBTestCase):
 
     @ddt.unpack

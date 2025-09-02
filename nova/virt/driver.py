@@ -256,6 +256,8 @@ CAPABILITY_TRAITS_MAP = {
         os_traits.COMPUTE_SECURITY_STATELESS_FIRMWARE,
     "supports_virtio_fs": os_traits.COMPUTE_STORAGE_VIRTIO_FS,
     "supports_mem_backing_file": os_traits.COMPUTE_MEM_BACKING_FILE,
+    "supports_max_virtio_net_multiqueue":
+        os_traits.COMPUTE_NET_MAX_VIRTIO_MULTIQUEUE,
 }
 
 
@@ -329,6 +331,7 @@ class ComputeDriver(object):
         "supports_address_space_emulated": False,
         "supports_virtio_fs": False,
         "supports_mem_backing_file": False,
+        "supports_max_virtio_net_multiqueue": False,
 
         # Ephemeral encryption support flags
         "supports_ephemeral_encryption": False,

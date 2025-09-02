@@ -2028,6 +2028,53 @@ def get_vif_multiqueue_constraint(
     return flavor_value or image_value or False
 
 
+def get_vif_num_of_queues_constraint(
+    flavor: 'objects.Flavor',
+    image_meta: 'objects.ImageMeta',
+) -> ty.Any:
+    """Get the requested number of VIF queues configuration.
+
+    :param flavor: ``nova.objects.Flavor`` instance
+    :param image_meta: ``nova.objects.ImageMeta`` instance
+    :raises: nova.exception.FlavorImageConflict if a value is specified in both
+        the flavor and the image, but the values do not match
+    :raises: nova.exception.Invalid if a value or combination of values is
+        invalid
+    :returns: the number of queues of VIF
+    """
+    flavor_value_str, image_value = _get_flavor_image_meta(
+        'vif_num_of_queues', flavor, image_meta, None)
+
+    flavor_value = None
+    if flavor_value_str is not None and strutils.is_int_like(flavor_value_str):
+        flavor_value = int(flavor_value_str)
+    elif flavor_value_str is not None:
+        raise exception.Invalid(
+            "Invalid number of queues value %(input_value)s" %
+            {'input_value': flavor_value_str}
+        )
+
+    LOG.debug('VIF number of queues in Flavor: %s', flavor_value)
+    LOG.debug('VIF number of queues in Image: %s', image_value)
+    num_of_queues = flavor_value if flavor_value else image_value
+
+    if num_of_queues is not None and num_of_queues > flavor.vcpus:
+        msg = _(
+            "Designated number of queues %(num_of_queues)r "
+            "is over the flavor %(flavor_name)s vCPU size %(vcpus)r."
+        )
+        raise exception.VIFQueueSizeConflict(
+            msg % {
+                'num_of_queues': num_of_queues,
+                'flavor_name': flavor.name,
+                'vcpus': flavor.vcpus,
+            }
+        )
+
+    LOG.debug('Selected VIF number of queues: %s', num_of_queues)
+    return num_of_queues
+
+
 def get_packed_virtqueue_constraint(
     flavor,
     image_meta,

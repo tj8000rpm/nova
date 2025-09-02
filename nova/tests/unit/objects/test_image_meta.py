@@ -675,3 +675,19 @@ class TestImageMetaProps(test.NoDBTestCase):
         self.assertNotIn(
             'hw_mem_encryption_model',
             primitive['nova_object.data'])
+
+    def test_obj_make_compatible_vif_num_of_queues(self):
+        obj = objects.ImageMetaProps(hw_vif_num_of_queues=2)
+
+        primitive = obj.obj_to_primitive('1.43')
+        self.assertIn(
+            'hw_vif_num_of_queues',
+            primitive['nova_object.data'])
+        self.assertEqual(
+            2,
+            primitive['nova_object.data']['hw_vif_num_of_queues'])
+
+        primitive = obj.obj_to_primitive('1.42')
+        self.assertNotIn(
+            'hw_vif_num_of_queues',
+            primitive['nova_object.data'])

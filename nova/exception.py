@@ -2670,3 +2670,7 @@ class InstanceEventTimeout(Exception):
 
 class VTPMSecretForbidden(Forbidden):
     pass
+
+
+class VIFQueueSizeConflict(NovaException):
+    pass

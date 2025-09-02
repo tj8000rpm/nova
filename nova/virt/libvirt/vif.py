@@ -267,7 +267,19 @@ class LibvirtGenericVIFDriver(object):
         vhost_queues = None
         if hardware.get_vif_multiqueue_constraint(flavor, image_meta):
             driver = 'vhost'
-            max_tap_queues = self._get_max_tap_queues()
+            platform_max_tap_queues = self._get_max_tap_queues()
+            prop_max_tap_queues = \
+                hardware.get_vif_num_of_queues_constraint(flavor,
+                                                          image_meta)
+            LOG.debug('platform_max_tap_queues=%s', platform_max_tap_queues)
+            LOG.debug('prop_max_tap_queues=%s', prop_max_tap_queues)
+
+            max_tap_queues = (
+                min(platform_max_tap_queues, prop_max_tap_queues)
+                if platform_max_tap_queues and prop_max_tap_queues
+                else platform_max_tap_queues or prop_max_tap_queues
+            )
+
             if max_tap_queues:
                 vhost_queues = (max_tap_queues if flavor.vcpus > max_tap_queues
                     else flavor.vcpus)

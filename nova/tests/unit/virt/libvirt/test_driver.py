@@ -840,6 +840,11 @@ class LibvirtConnTestCase(test.NoDBTestCase,
             "Driver capabilities for 'supports_ephemeral_encryption_luks' "
             " is invalid",
         )
+        self.assertTrue(
+            drvr.capabilities['supports_max_virtio_net_multiqueue'],
+            "Driver capabilities for 'supports_max_virtio_net_multiqueue' "
+            "is invalid",
+        )
 
     @mock.patch.object(libvirt_driver.LibvirtDriver,
                        '_register_all_undefined_instance_details',

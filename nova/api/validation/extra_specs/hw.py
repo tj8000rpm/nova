@@ -396,6 +396,24 @@ feature_flag_validators = [
         },
     ),
     base.ExtraSpecValidator(
+        name='hw:vif_num_of_queues',
+        description=(
+            'Defines an upper limit on the number of virtio-net queues '
+            'when the multiqueue feature is enabled. The actual number of '
+            'queues is the minimum of the guest vCPU count and the '
+            'value specified by this option, and this setting is effective '
+            'only when virtio-net multiqueue is enabled. '
+            'Queue limits are applied according to the following '
+            'precedence order: '
+            'the max_queues option in nova.conf takes highest priority, '
+            'followed by the flavor setting, and finally the image setting.'
+        ),
+        value={
+            'type': int,
+            'description': 'Maximum number of virtio-net queues',
+        },
+    ),
+    base.ExtraSpecValidator(
         name='hw:mem_encryption',
         description=(
             'Whether to enable memory encryption for the guest. '
